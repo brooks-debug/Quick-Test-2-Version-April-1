@@ -1,13 +1,14 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 // ==========================================
 // 🎓 TEACHER SETTINGS
 // ==========================================
 const TEST_LEVEL = 'Upper-intermediate'; 
 const TEST_UNIT = '2'; 
-const GOOGLE_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbwcWwsVVKGA8m8yRP8HKfVFTjMRwl65Q0864wD0ViGKmxosQUT0iyPHMTnsbQO_hohg/exec'; 
+const GOOGLE_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycby7aRY2YeN4SG1xKe7E3qaoW591y08we-iGrJ3TVWr3-ZUOlCeRY1nVtwLu-AScj5uq/exec'; 
 // ==========================================
 
+// Icons with explicit types to satisfy Vercel's strict build rules
 const IconBookOpen = ({ className }: any) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>;
 const IconCheckCircle = ({ className }: any) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>;
 const IconXCircle = ({ className }: any) => <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>;
@@ -63,7 +64,7 @@ const testData: any = {
         { id: "v14", text: "34. I felt very odd and light-headed and then I passed ________.", options: ["over", "out", "down"], correct: 1, explanation: "To 'pass out' means to faint." },
         { id: "v15", text: "35. The seafood Emma ate wasn't cooked properly so she threw ________ during the night.", options: ["up", "out", "down"], correct: 0, explanation: "To 'throw up' is a phrasal verb meaning to vomit." },
         { id: "v16", text: "36. These boots aren't made of real ________. That's why they're so cheap.", options: ["leather", "velvet", "cotton"], correct: 0, explanation: "Leather is a common, expensive material for boots." },
-        { id: "v17", text: "37. These jeans are falling down. They're much too ________.", options: ["loose", "plain", "smart"], correct: 0, explanation: "Loose clothing is too big and may fall down." },
+        { id: "v17", text: "37. These jeans are falling jeans down. They're much too ________.", options: ["loose", "plain", "smart"], correct: 0, explanation: "Loose clothing is too big and may fall down." },
         { id: "v18", text: "38. Are you going to ________ for the dinner tonight?", options: ["wear up", "dress up", "dress over"], correct: 1, explanation: "To 'dress up' means to wear formal clothes." },
         { id: "v19", text: "39. You should definitely buy that red dress. It really ________ you!", options: ["matches", "goes with", "suits"], correct: 2, explanation: "'Suits' means the color or style looks good on you." },
         { id: "v20", text: "40. Rory's so ________. He always dresses really well.", options: ["old-fashioned", "stylish", "scruffy"], correct: 1, explanation: "A 'stylish' person dresses well and follows fashion." }
@@ -89,14 +90,14 @@ const testData: any = {
   ]
 };
 
+const totalQuestions = testData.sections.reduce((acc: number, s: any) => acc + s.questions.length, 0);
+
 export default function App() {
   const [view, setView] = useState('start');
   const [student, setStudent] = useState({ name: '', class: '' });
   const [answers, setAnswers] = useState<any>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<any>(null);
-
-  const totalQuestions = testData.sections.reduce((acc: number, s: any) => acc + s.questions.length, 0);
 
   const handleStart = (e: any) => {
     e.preventDefault();
@@ -127,7 +128,8 @@ export default function App() {
       })
     );
 
-    if (GOOGLE_WEBHOOK_URL && GOOGLE_WEBHOOK_URL !== '') {
+    // Using a simpler check to avoid Vercel comparison errors
+    if (GOOGLE_WEBHOOK_URL) {
       setIsSubmitting(true);
       const formData = new FormData();
       formData.append('name', student.name);
@@ -175,7 +177,7 @@ export default function App() {
             <form onSubmit={handleStart} className="space-y-6 text-left">
               <div>
                 <label className="block text-sm font-semibold text-slate-600 mb-2 px-1 uppercase tracking-wider">Student Name</label>
-                <input placeholder="Enter your name" className="w-full p-4 border-2 border-slate-100 rounded-xl focus:border-indigo-500 bg-slate-50 focus:bg-white outline-none transition-all shadow-inner font-medium" required onChange={e => setStudent({...student, name: e.target.value})} />
+                <input placeholder="Enter name" className="w-full p-4 border-2 border-slate-100 rounded-xl focus:border-indigo-500 bg-slate-50 focus:bg-white outline-none transition-all shadow-inner font-medium" required onChange={e => setStudent({...student, name: e.target.value})} />
               </div>
               <div>
                 <label className="block text-sm font-semibold text-slate-600 mb-2 px-1 uppercase tracking-wider">Class / Group</label>
@@ -192,7 +194,7 @@ export default function App() {
               <div key={section.id} className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
                 <div className="bg-slate-50 border-b border-slate-200 px-6 py-4 text-center">
                   <h3 className="text-xl font-bold text-indigo-900 uppercase tracking-wide">{section.title}</h3>
-                  <p className="text-sm text-slate-500 mt-1 font-medium">{section.instructions}</p>
+                  <p className="text-sm text-slate-500 mt-1 font-medium italic">{section.instructions}</p>
                 </div>
                 <div className="divide-y divide-slate-100">
                   {section.questions.map((q: any) => (
@@ -227,7 +229,7 @@ export default function App() {
               <p className="text-2xl font-bold text-slate-700 tracking-tight uppercase">{student.name}</p>
               {submitStatus === 'success' && GOOGLE_WEBHOOK_URL && (
                 <div className="mt-8 flex justify-center">
-                  <div className="bg-emerald-100 text-emerald-700 px-6 py-3 rounded-full font-bold flex items-center gap-2 shadow-sm border border-emerald-200 uppercase text-sm tracking-wider">
+                  <div className="bg-emerald-100 text-emerald-700 px-6 py-3 rounded-full font-bold flex items-center gap-2 shadow-sm border border-emerald-200 uppercase tracking-widest text-sm">
                     <IconCheckCircle className="w-5 h-5" /> Saved to Gradebook
                   </div>
                 </div>
@@ -266,7 +268,7 @@ export default function App() {
                             </div>
                             <div className="p-4 bg-white rounded-xl border border-slate-200 shadow-sm text-sm text-slate-700 font-medium">
                               <span className="font-black text-indigo-900 uppercase text-xs tracking-wider">Explanation:</span> 
-                              <p className="mt-1 text-slate-600 text-left">{q.explanation}</p>
+                              <p className="mt-1 text-slate-600 text-left italic">{q.explanation}</p>
                             </div>
                           </div>
                         );
